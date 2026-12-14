@@ -295,7 +295,7 @@ jobs:
         env:
           CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
 
-  # Bridge job that always succeeds so branch protection can require it even
+  # Bridge job that always runs so branch protection can require it even
   # when the real self-test jobs are skipped for markdown-only changes.
   self-test-gate:
     name: Self-test (gate)
@@ -304,19 +304,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Report status
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        # Allowlist, not a denylist: needs.matrix.result came back `abandoned` when
+        # no hosted runner was acquired, so any unlisted result must fail.
         run: |
-          changes="${{ needs.changes.result }}"
-          matrix="${{ needs.matrix.result }}"
-          skip="${{ needs.skip-checksum.result }}"
-          proxy="${{ needs.proxy.result }}"
-          cross="${{ needs.cross-cache.result }}"
-          cross_restore="${{ needs.cross-cache-restore.result }}"
-          if [ "$changes" == "failure" ] || [ "$matrix" == "failure" ] || [ "$skip" == "failure" ] || [ "$proxy" == "failure" ] || [ "$cross" == "failure" ] || [ "$cross_restore" == "failure" ]; then
-            echo "::error::Self-test failed (changes=$changes, matrix=$matrix, skip-checksum=$skip, proxy=$proxy, cross-cache=$cross, cross-cache-restore=$cross_restore)"
-            exit 1
-          fi
-          if [ "$changes" == "cancelled" ] || [ "$matrix" == "cancelled" ] || [ "$skip" == "cancelled" ] || [ "$proxy" == "cancelled" ] || [ "$cross" == "cancelled" ] || [ "$cross_restore" == "cancelled" ]; then
-            echo "::error::Self-test was cancelled (changes=$changes, matrix=$matrix, skip-checksum=$skip, proxy=$proxy, cross-cache=$cross, cross-cache-restore=$cross_restore)"
-            exit 1
-          fi
-          echo "Self-test passed or skipped (markdown-only changes)."
+          # Compared in jq: $(...) would strip a trailing newline from src.
+          md_only=$(jq -r '.changes.outputs.src == "false"' <<< "$NEEDS")
+          results=$(jq -r 'to_entries[] | [.key, .value.result] | @tsv' <<< "$NEEDS")
+          [ -n "$results" ] || { echo "::error::no needed jobs to check"; exit 1; }
+          ok=1
+          while IFS=$'\t' read -r name result; do
+            [ "$result" = "success" ] && continue
+            # A skip is only fine when `changes` confirmed a markdown-only change.
+            [ "$name" != "changes" ] && [ "$result" = "skipped" ] && [ "$md_only" = "true" ] && continue
+            echo "::error::$name: $result (markdown-only=$md_only)"
+            ok=
+          done <<< "$results"
+          [ -n "$ok" ] || exit 1
+          echo "All needed jobs succeeded, or were skipped for a markdown-only change."
