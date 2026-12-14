@@ -166,6 +166,13 @@ jobs:
           # logging to /var/log). Stop it so our instance owns the port and logs
           # where we can read it.
           sudo systemctl stop tinyproxy 2>/dev/null || sudo service tinyproxy stop 2>/dev/null || true
+          # Ubuntu 26.04+ ships an AppArmor profile that lets tinyproxy read only
+          # /etc/tinyproxy/tinyproxy.conf, so our /tmp config is denied. Unload it
+          # (test-only proxy); if it stays loaded, `tinyproxy -c` below exits 70.
+          if [ -f /etc/apparmor.d/tinyproxy ]; then
+            sudo apparmor_parser -R /etc/apparmor.d/tinyproxy \
+              || echo "::warning::Could not unload the tinyproxy AppArmor profile (not loaded?)"
+          fi
           puser="$(id -un)"; pgroup="$(id -gn)"
           {
             echo "Port 8888"
