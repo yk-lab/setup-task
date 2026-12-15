@@ -105,8 +105,8 @@ jobs:
       - name: Report status
         env:
           NEEDS: ${{ toJSON(needs) }}
-        # Allowlist, not a denylist: needs.matrix.result came back `abandoned` when
-        # no hosted runner was acquired, so any unlisted result must fail.
+        # Allowlist, not a denylist: any unlisted result must fail (a job that no
+        # hosted runner picked up comes back `abandoned`, which GitHub does not document).
         run: |
           # Compared in jq: $(...) would strip a trailing newline from src.
           md_only=$(jq -r '.changes.outputs.src == "false"' <<< "$NEEDS")
