@@ -22,8 +22,9 @@ moving tags — so consumers can pin `@v1`.
    - publishes the GitHub Release **last**, on the already-baked tag, with
      auto-generated notes — so a failed build never leaves a published release
      pointing at code without `dist/`;
-   - smoke-tests the result by checking out `@v1` and confirming the action is
-     packaged (`action.yml` + a parseable `dist/index.js`).
+   - smoke-tests the result by checking out `@v1` and installing Task with it
+     (`uses: ./published`), so a bundle that parses but fails to load is caught
+     right after publishing.
 4. Confirm the run's job summary and that `uses: yk-lab/setup-task@v1` resolves.
 
 > If a run fails partway (e.g. the bake step errored, leaving a `vX.Y.Z` tag but

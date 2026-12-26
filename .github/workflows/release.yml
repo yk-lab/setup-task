@@ -130,28 +130,45 @@ jobs:
             echo "- Consume with \`uses: $REPO@$MAJOR\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # Smoke test: check out the moving major tag exactly as a consumer's
-  # `uses: <repo>@v1` would resolve it, and confirm the action is packaged
-  # (action.yml + a parseable dist/index.js). The action's runtime behaviour is
-  # covered separately by self-test.yml; this guards the packaging step.
+  # Smoke test: install with the moving major tag, checked out the way a
+  # consumer's `uses: <repo>@v1` resolves it. Not just `node --check`: a bundle
+  # can parse and still fail to load (v1.0.2 / v1.1.0, #91). `uses:` can't take
+  # an expression, hence the checkout + `uses: ./published`.
   verify-published-tag:
     name: Verify the published tag is consumable
     needs: release
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
       - name: Check out the moving major tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.release.outputs.major }}
+          # Fully qualified: an unqualified ref resolves to a same-named branch first.
+          ref: refs/tags/${{ needs.release.outputs.major }}
+          path: published
           persist-credentials: false
 
       - name: Assert the action is packaged on the tag
         env:
           MAJOR: ${{ needs.release.outputs.major }}
         run: |
-          test -f action.yml || { echo "::error::action.yml missing on tag $MAJOR"; exit 1; }
-          test -f dist/index.js || { echo "::error::dist/index.js missing on tag $MAJOR"; exit 1; }
-          node --check dist/index.js
-          echo "Packaged OK on $MAJOR: action.yml + dist/index.js present and dist parses."
+          test -f published/action.yml || { echo "::error::action.yml missing on tag $MAJOR"; exit 1; }
+          test -f published/dist/index.js || { echo "::error::dist/index.js missing on tag $MAJOR"; exit 1; }
+
+      - name: Install with the published tag
+        uses: ./published
+        with:
+          version: "3.51.1"
+
+      - name: Verify install
+        env:
+          MAJOR: ${{ needs.release.outputs.major }}
+        run: |
+          installed="$(task --version)"
+          echo "task --version => ${installed}"
+          case "${installed}" in
+            *"3.51.1"*) echo "Published $MAJOR installs task." ;;
+            *) echo "::error::version mismatch: '${installed}' does not contain '3.51.1'"; exit 1 ;;
+          esac
