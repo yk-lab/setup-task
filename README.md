@@ -120,3 +120,5 @@ See the [Architecture Decision Records](./docs/adr/) for the design decisions an
 ## License
 
 [MIT](./LICENSE)
+
+<!-- throwaway: verifies #152 skips heavy jobs for a markdown-only change; never merge -->
