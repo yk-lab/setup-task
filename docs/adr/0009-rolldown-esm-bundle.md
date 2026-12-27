@@ -1,6 +1,6 @@
 # 9. Bundle with Rolldown into one ESM file (`dist/index.mjs`)
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-28
 
 ## Context
