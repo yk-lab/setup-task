@@ -140,7 +140,8 @@ jobs:
       - run: task --version
 
   # The other jobs run `uses: ./` against the whole checkout, so a bundle that
-  # needs a file next to it (e.g. ncc --source-map) still passes there (#91).
+  # needs a file next to it (e.g. a source-map register script or a split
+  # chunk) still passes there (#91).
   packaged:
     name: Install from the release file set
     needs: changes
@@ -159,14 +160,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
 
-      # Only the files build-and-tag-action bakes onto a tag; keep in sync with
-      # release.yml. Delete the originals too: Node would otherwise find a bare
-      # require() the bundle failed to inline in node_modules, one level up.
+      # Only the files build-and-tag-action bakes onto a tag: action.yml and the
+      # file package.json "main" names, so an action.yml "main" naming any other
+      # file fails the run below. Delete the originals too: Node would otherwise
+      # find a bare require() the bundle failed to inline in node_modules, one
+      # level up.
       - name: Keep only the release file set
         run: |
-          mkdir packaged packaged/dist # fails on leftovers, which could hide a missing file
+          main=$(jq -er .main package.json)
+          mkdir packaged "packaged/$(dirname "$main")" # fails on leftovers, which could hide a missing file
           cp action.yml packaged/
-          cp dist/index.js packaged/dist/
+          cp "$main" "packaged/$main"
           rm -rf node_modules dist
 
       - name: Run setup-task from the release file set
