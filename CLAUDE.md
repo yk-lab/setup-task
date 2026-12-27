@@ -19,7 +19,7 @@ pnpm run lint        # biome check . (lint + format + import checks; lint:fix to
 pnpm run format      # biome format --write .
 pnpm run test        # vitest run
 pnpm run test:watch  # vitest in watch mode
-pnpm run build       # ncc bundles src/index.ts -> dist/index.js
+pnpm run build       # Rolldown bundles src/index.ts -> dist/index.mjs (rolldown.config.ts)
 pnpm exec vitest run tests/version.test.ts        # run a single test file
 pnpm exec vitest run -t "resolves a semver range" # run tests matching a name
 ```
@@ -31,15 +31,15 @@ CI failures surface locally first. `pnpm install` sets it up automatically
 
 ## Critical: `dist/` is built at release time, NOT committed to source branches
 
-GitHub Actions runs the bundled `dist/index.js` directly (see `action.yml` → `main: dist/index.js`), **not** the TypeScript source — so a consumed ref must contain `dist/`. This repo keeps `dist/` **out of `main`** (`.gitignore`d) and builds it at release time, committing it **only onto the release tag**. Consequences:
+GitHub Actions runs the bundled `dist/index.mjs` directly (see `action.yml` → `main: dist/index.mjs`), **not** the TypeScript source — so a consumed ref must contain `dist/`. This repo keeps `dist/` **out of `main`** (`.gitignore`d) and builds it at release time, committing it **only onto the release tag**. Consequences:
 
 - **Consume via a tag** (`uses: yk-lab/setup-task@v1`), never `@main` — `main` has no `dist/`.
-- Source PRs carry no `dist/` churn; there is no freshness check. CI still runs `pnpm run build` to confirm the bundle compiles, and `self-test.yml` builds before `uses: ./`. Its `packaged` job runs the action from only `action.yml` + `dist/index.js` (the files the release tag gets), so the bundle must not need anything next to it.
+- Source PRs carry no `dist/` churn; there is no freshness check. CI still runs `pnpm run build` to confirm the bundle compiles, and `self-test.yml` builds before `uses: ./`. Its `packaged` job runs the action from only `action.yml` + the file `package.json` `main` names (the files the release tag gets), so the bundle must not need anything next to it, and `action.yml` `main` must point at that same file. ESM with a `.mjs` extension because the tag carries no `package.json` to declare `"type": "module"` — see [ADR 0009](docs/adr/0009-rolldown-esm-bundle.md).
 - Releasing is what produces a usable `dist/`: the manual **Release** workflow (`.github/workflows/release.yml`, `workflow_dispatch`) builds the bundle and bakes it onto the tag via `JasonEtco/build-and-tag-action`, then moves the `v1` / `v1.0` tags — see [`RELEASING.md`](RELEASING.md). Always rebuild with the pinned pnpm version (`packageManager` field) so the tagged bundle is reproducible.
 
 ## Architecture
 
-`src/index.ts` is the ncc **entry point** — a thin wrapper that calls `run()` and routes a rejection to `core.setFailed`. It is deliberately separate from `src/main.ts` so `run()`/`writeFailureSummary` can be imported by unit tests without executing the pipeline on import (`tests/main.test.ts` relies on this).
+`src/index.ts` is the bundle **entry point** — a thin wrapper that calls `run()` and routes a rejection to `core.setFailed`. It is deliberately separate from `src/main.ts` so `run()`/`writeFailureSummary` can be imported by unit tests without executing the pipeline on import (`tests/main.test.ts` relies on this).
 
 `src/main.ts` is the orchestrator. Its `run()` executes a fixed 7-step pipeline, with two optional cross-job cache branches when `cache: true`, and the rest of `src/` is single-responsibility modules it calls:
 

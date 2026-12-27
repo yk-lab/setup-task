@@ -16,8 +16,8 @@ moving tags — so consumers can pin `@v1`.
 3. Run it. The workflow:
    - `pnpm install --frozen-lockfile` + `pnpm run build` with the pinned
      pnpm/Node, so the bundle is reproducible;
-   - creates the tag, commits `action.yml` + `dist/index.js` onto it, and
-     force-updates the moving `v1` / `v1.0` tags to match
+   - creates the tag, commits `action.yml` + the bundle (`package.json`
+     `main`) onto it, and force-updates the moving `v1` / `v1.0` tags to match
      ([`JasonEtco/build-and-tag-action`], SHA-pinned);
    - publishes the GitHub Release **last**, on the already-baked tag, with
      auto-generated notes — so a failed build never leaves a published release
