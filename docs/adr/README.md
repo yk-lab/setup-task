@@ -3,7 +3,10 @@
 Significant design decisions behind `setup-task`, in
 [MADR](https://adr.github.io/madr/)-style short form (Context → Decision →
 Consequences). Records are immutable once **Accepted** — supersede with a new
-record rather than editing an old one.
+record rather than editing an old one. Two edits to an old record are allowed,
+each linking the newer record: set its Status to `Superseded by [NNNN](…)` when
+a newer record replaces the decision, and update an incidental detail (such as
+a renamed file) that a newer record changed while the decision still stands.
 
 | ADR | Decision | Status |
 |-----|----------|--------|
