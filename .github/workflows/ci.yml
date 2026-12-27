@@ -31,11 +31,12 @@ jobs:
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
+          # The default `some` lets `**/*` override the `!` exclusions below.
+          predicate-quantifier: some-with-excludes
           filters: |
             src:
               - '**/*'
               - '!**/*.md'
-              - '!*.md' # `!**/*.md` doesn't match root-level files (e.g. README.md)
               - '!.github/workflows/docs.yml'
 
   check:
