@@ -13,8 +13,9 @@ way: ncc's `--source-map` emitted a separate `sourcemap-register.js` (#91).
 
 The bundle was built with `@vercel/ncc` (webpack-based, CommonJS output). The
 dependencies have moved to ESM: `@actions/core`, `@actions/cache` and
-`@actions/tool-cache` are ESM-only, and `src/` is written as ESM. Only `undici`
-and `semver` are CommonJS. The official `actions/typescript-action` template
+`@actions/tool-cache` are ESM-only, and `src/` is written as ESM. Of the direct
+dependencies only `undici` and `semver` are CommonJS; some transitive ones are
+too (e.g. `debug`, `tunnel`). The official `actions/typescript-action` template
 bundles with Rollup into ESM.
 
 ## Decision
