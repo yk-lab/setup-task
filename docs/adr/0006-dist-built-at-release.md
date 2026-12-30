@@ -5,7 +5,8 @@
 
 ## Context
 
-GitHub Actions runs the bundled `dist/index.js`, not the TypeScript source, so a
+GitHub Actions runs the bundled `dist/index.mjs` (file name per
+[ADR 0009](0009-rolldown-esm-bundle.md)), not the TypeScript source, so a
 consumed ref must contain `dist/`. Committing the bundle on every source change
 floods PRs with generated-file churn and invites drift between source and bundle.
 

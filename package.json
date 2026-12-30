@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "description": "GitHub Action to install the Task (go-task) binary — Node 24, authenticated, checksum-verified, cached.",
-  "main": "dist/index.js",
+  "main": "dist/index.mjs",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
     "preinstall": "npx only-allow pnpm",
-    "build": "ncc build src/index.ts -o dist --license licenses.txt",
+    "build": "rolldown -c",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
@@ -31,9 +31,9 @@
     "@biomejs/biome": "2.5.15",
     "@types/node": "^24.19.1",
     "@types/semver": "^7.8.0",
-    "@vercel/ncc": "^0.44.1",
     "@vitest/coverage-v8": "^5.1.0",
     "lefthook": "^2.2.1",
+    "rolldown": "^1.6.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0"
   },

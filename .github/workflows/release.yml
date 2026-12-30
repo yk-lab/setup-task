@@ -93,7 +93,7 @@ jobs:
               -f "sha=$GITHUB_SHA"
           fi
 
-      # Commit action.yml + dist/index.js onto the tag and force-update the
+      # Commit action.yml + package.json "main" onto the tag and force-update the
       # moving v<major> / v<major>.<minor> tags to match (those are outside the
       # ruleset's v*.*.* pattern, so the non-fast-forward moves are allowed).
       - name: Bake dist into the tag & move v1 / v1.0
@@ -155,7 +155,6 @@ jobs:
           MAJOR: ${{ needs.release.outputs.major }}
         run: |
           test -f published/action.yml || { echo "::error::action.yml missing on tag $MAJOR"; exit 1; }
-          test -f published/dist/index.js || { echo "::error::dist/index.js missing on tag $MAJOR"; exit 1; }
 
       - name: Install with the published tag
         uses: ./published

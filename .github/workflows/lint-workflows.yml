@@ -31,13 +31,13 @@ jobs:
       # binary version passed explicitly); shellcheck is preinstalled on the runner.
       - name: Run actionlint
         # `dist/` is built at release time and gitignored, so the local action's
-        # main (dist/index.js) is absent during static analysis — ignore that one
+        # main (dist/index.mjs) is absent during static analysis — ignore that one
         # false positive (self-test.yml builds dist before `uses: ./`).
         run: |
           bash <(curl --proto '=https' --tlsv1.2 -fsSL \
             https://raw.githubusercontent.com/rhysd/actionlint/914e7df21a07ef503a81201c76d2b11c789d3fca/scripts/download-actionlint.bash) \
             1.7.12
-          ./actionlint -color -ignore 'file "dist/index\.js" does not exist'
+          ./actionlint -color -ignore 'file "dist/index\.mjs" does not exist'
 
   zizmor:
     name: zizmor

@@ -20,7 +20,7 @@ pnpm run lint     # eslint  (lint:fix to autofix)
 
 ### `dist/` is not committed
 
-The bundled `dist/index.js` is built at release time and committed only onto the
+The bundled `dist/index.mjs` is built at release time and committed only onto the
 release tag, so source branches stay clean — do **not** commit `dist/` (it is
 `.gitignore`d). `pnpm run build` is still useful locally to confirm the bundle
 compiles; CI builds it too. Consume the action via a tag (`@v1`), not `@main`.
